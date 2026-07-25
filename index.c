@@ -82,66 +82,35 @@ void printField(int rows, int cols, int revealedMineField[30][30],
 
 void input(int *playerEnterRow, int *playerEnterCol, char *mode, int rows,
            int cols, int revealedMineField[30][30], int mineAmount[30][30]) {
-    printf(
-        "請輸入你想開啟的方格(範例:1 8 "
-        "就是第1列第8行)，若要換模式則輸入直接輸入該模式名稱即可\n提示: "
-        "標記模式: flag、點擊模式: click\n");
-
     char preInput[20];
-    if (strcmp(mode, "click") == 0) {
-        printf("當前模式為: 點擊模式\n");
-        scanf("%s", preInput);
+
+    while (1) {
+        printf(
+            "請輸入你想開啟的方格(範例:1 8 "
+            "就是第1列第8行)，若要換模式則輸入直接輸入該模式名稱即可\n提示: "
+            "標記模式: flag、點擊模式: click\n");
+        printf("當前模式為: %s\n",
+               strcmp(mode, "click") == 0 ? "點擊模式" : "標記模式");
+
+        if (scanf("%s", preInput) == EOF) {
+            exit(0);
+        }
+
         if (strcmp(preInput, "click") == 0) {
             strcpy(mode, "click");
-            system("clear");
-            printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
-            input(playerEnterRow, playerEnterCol, mode, rows, cols,
-                  revealedMineField, mineAmount);
         } else if (strcmp(preInput, "flag") == 0) {
             strcpy(mode, "flag");
-            system("clear");
-            printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
-            input(playerEnterRow, playerEnterCol, mode, rows, cols,
-                  revealedMineField, mineAmount);
-        } else if (atoi(preInput) <= rows && atoi(preInput) > 0) {
-            scanf("%d", &*playerEnterCol);
+        } else if (atoi(preInput) > 0 && atoi(preInput) <= rows) {
+            scanf("%d", playerEnterCol);
             while (*playerEnterCol > cols || *playerEnterCol < 1) {
-                scanf("%d", &*playerEnterCol);
+                scanf("%d", playerEnterCol);
             }
             *playerEnterRow = atoi(preInput);
-        } else {
-            system("clear");
-            printField(rows, cols, revealedMineField, mineAmount);
-            input(playerEnterRow, playerEnterCol, mode, rows, cols,
-                  revealedMineField, mineAmount);
+            return;
         }
-    } else {
-        printf("當前模式為: 標記模式\n");
-        scanf("%s", preInput);
-        if (strcmp(preInput, "click") == 0) {
-            strcpy(mode, "click");
-            system("clear");
-            printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
-            input(playerEnterRow, playerEnterCol, mode, rows, cols,
-                  revealedMineField, mineAmount);
-        } else if (strcmp(preInput, "flag") == 0) {
-            strcpy(mode, "flag");
-            system("clear");
-            printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
-            input(playerEnterRow, playerEnterCol, mode, rows, cols,
-                  revealedMineField, mineAmount);
-        } else if (atoi(preInput) <= rows && atoi(preInput) > 0) {
-            scanf("%d", &*playerEnterCol);
-            while (*playerEnterCol > cols || *playerEnterCol < 1) {
-                scanf("%d", &*playerEnterCol);
-            }
-            *playerEnterRow = atoi(preInput);
-        } else {
-            system("clear");
-            printField(rows, cols, revealedMineField, mineAmount);
-            input(playerEnterRow, playerEnterCol, mode, rows, cols,
-                  revealedMineField, mineAmount);
-        }
+
+        system("clear");
+        printField(rows, cols, revealedMineField, mineAmount);
     }
 }
 
