@@ -90,15 +90,15 @@ void input(int *playerEnterRow, int *playerEnterCol, char *mode, int rows,
     char preInput[20];
     if (strcmp(mode, "click") == 0) {
         printf("當前模式為: 點擊模式\n");
-        scanf("%s", &preInput);
+        scanf("%s", preInput);
         if (strcmp(preInput, "click") == 0) {
-            sscanf("click", "%s", mode);
+            strcpy(mode, "click");
             system("clear");
             printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
             input(playerEnterRow, playerEnterCol, mode, rows, cols,
                   revealedMineField, mineAmount);
         } else if (strcmp(preInput, "flag") == 0) {
-            sscanf("flag", "%s", mode);
+            strcpy(mode, "flag");
             system("clear");
             printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
             input(playerEnterRow, playerEnterCol, mode, rows, cols,
@@ -117,15 +117,15 @@ void input(int *playerEnterRow, int *playerEnterCol, char *mode, int rows,
         }
     } else {
         printf("當前模式為: 標記模式\n");
-        scanf("%s", &preInput);
+        scanf("%s", preInput);
         if (strcmp(preInput, "click") == 0) {
-            sscanf("click", "%s", mode);
+            strcpy(mode, "click");
             system("clear");
             printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
             input(playerEnterRow, playerEnterCol, mode, rows, cols,
                   revealedMineField, mineAmount);
         } else if (strcmp(preInput, "flag") == 0) {
-            sscanf("flag", "%s", mode);
+            strcpy(mode, "flag");
             system("clear");
             printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
             input(playerEnterRow, playerEnterCol, mode, rows, cols,
@@ -202,7 +202,6 @@ void detectMines(int rows, int cols, int targetRow, int targetCol,
             if (detectMineRow >= 0 && detectMineRow < rows &&
                 detectMineCol >= 0 && detectMineCol < cols &&
                 field[detectMineRow][detectMineCol] == 9) {
-                // printf("0\n");
                 haveMine++;
             }
         }
@@ -213,7 +212,7 @@ void detectMines(int rows, int cols, int targetRow, int targetCol,
 void detectSurroundMines(int rows, int cols, int targetRow, int targetCol,
                          int field[30][30], int revealedMineField[30][30],
                          int mineAmount[30][30], int detectedField[30][30]) {
-    int detectMineRow, detectMineCol, haveMine = 0;
+    int detectMineRow, detectMineCol;
 
     for (detectMineRow = targetRow; detectMineRow <= targetRow + 1;
          detectMineRow++) {  // 九宮格循環
@@ -299,7 +298,6 @@ int main() {
             {0} /*紀錄被翻開的格子, -1是沒被開過, -2是被插棋子,
                    其他就是已經被開過，也就是顯示mineAmount*/
     ;
-    int detectMineRow = -100, detectMineCol = -100, haveMine = 0;
     char mode[] = "click";
     srand(time(0));
 
@@ -342,6 +340,8 @@ int main() {
         }
     }
 
+    targetRow = playerEnterRow - 1;
+    targetCol = playerEnterCol - 1;
     detectSurroundMines(rows, cols, targetRow, targetCol, field,
                         revealedMineField, mineAmount, detectedField);
 
