@@ -50,13 +50,13 @@ void lessThanNine(int list) {
 }
 
 void printField(int rows, int cols, int revealedMineField[30][30],
-                int mineAmount[30][30]) {  // 輸出Field
+                int mineAmount[30][30]) {
     printf("    ");
     for (int col = 0; col < cols; col++) {
         lessThanNine(col);
     }
     printf("\n");
-    for (int row = 0; row < rows; row++) {  // 輸出Field
+    for (int row = 0; row < rows; row++) {
         lessThanNine(row);
 
         for (int col = 0; col < cols; col++) {
@@ -115,13 +115,13 @@ void input(int *playerEnterRow, int *playerEnterCol, char *mode, int rows,
 }
 
 void printFinalField(int rows, int cols, int revealedMineField[30][30],
-                     int mineAmount[30][30]) {  // 輸出Field
+                     int mineAmount[30][30]) {
     printf("    ");
     for (int col = 0; col < cols; col++) {
         lessThanNine(col);
     }
     printf("\n");
-    for (int row = 0; row < rows; row++) {  // 輸出Field
+    for (int row = 0; row < rows; row++) {
         lessThanNine(row);
 
         for (int col = 0; col < cols; col++) {
@@ -184,23 +184,23 @@ void detectSurroundMines(int rows, int cols, int targetRow, int targetCol,
     int detectMineRow, detectMineCol;
 
     for (detectMineRow = targetRow; detectMineRow <= targetRow + 1;
-         detectMineRow++) {  // 九宮格循環
+         detectMineRow++) {  // scan neighboring cells
         for (detectMineCol = targetCol; detectMineCol <= targetCol + 1;
              detectMineCol++) {
             if (detectMineRow >= 0 && detectMineRow < rows &&
                 detectMineCol >= 0 &&
-                detectMineCol < cols) {  // 確保不要超出界線
+                detectMineCol < cols) {  // bounds check
 
                 if (detectedField[detectMineRow][detectMineCol] == 0 &&
                     mineAmount[detectMineRow][detectMineCol] ==
-                        0) {  // 沒被偵測過 附近地雷數=0
+                        0) {  // unvisited and no neighboring mines: keep flood-filling
                     detectedField[detectMineRow][detectMineCol] = 1;
                     if (revealedMineField[detectMineRow][detectMineCol] != -2) {
                         revealedMineField[detectMineRow][detectMineCol] = 0;
                     }
 
                     for (int forRow = detectMineRow - 1;
-                         forRow <= detectMineRow; forRow++) {  // 九宮格循環
+                         forRow <= detectMineRow; forRow++) {  // scan neighboring cells
                         for (int forCol = detectMineCol - 1;
                              forCol <= detectMineCol; forCol++) {
                             if (revealedMineField[forRow][forCol] != -2) {
@@ -237,7 +237,7 @@ void putMines(int rows, int cols, int field[30][30], int mines,
               int mineAmount[30][30]) {
     int row, col, mineAmountF = 0;
 
-    do {  // 放炸彈
+    do {
         row = rand() % rows;
         col = rand() % cols;
         if (field[row][col] != 9) {
@@ -248,24 +248,22 @@ void putMines(int rows, int cols, int field[30][30], int mines,
     } while (mineAmountF < mines);
 }
 
-int field[30][30] = {0} /*要輸出的field*/,
-    mineAmount[30][30] = {0} /*周圍的地雷數量*/,
-    detectedField[30][30] = {0} /*是否被偵測過*/;
+int field[30][30] = {0} /* raw mine layout, 9 = mine */,
+    mineAmount[30][30] =
+        {0} /* neighboring mine count; 9 means this cell is itself a mine */,
+    detectedField[30][30] =
+        {0} /* visited marker used while flood-filling zero-neighbor cells */;
 
 int main() {
-    // 初始化
-    int rows = 30 /*場地橫行長度*/, cols = 30 /*場地直行長度*/,
-        mines = 30 /*地雷數量*/;
-    int row = 0, col = 0 /*要在for迴圈執行的東東*/;
-    int gaming = 1 /*是否在遊玩中*/,
-        remainedBlocks = rows * cols - mines /*剩餘還有幾格才算贏*/,
-        ifFirstTime = 1 /*0遊玩中 1贏了 2輸了*/;
-    int playerEnterRow = -1 /*玩家輸入的橫行*/,
-        playerEnterCol = -1 /*玩家輸入的直行*/, targetRow /*要翻開的橫行*/,
-        targetCol /*要翻開的直行*/,
+    int rows = 30, cols = 30, mines = 30;
+    int row = 0, col = 0;
+    int gaming = 1,
+        remainedBlocks = rows * cols - mines /* cells left to open before winning */,
+        ifFirstTime = 1 /* becomes 0 after the first loop iteration, skips one redundant prompt */;
+    int playerEnterRow = -1, playerEnterCol = -1, targetRow, targetCol,
         revealedMineField[30][30] =
-            {0} /*紀錄被翻開的格子, -1是沒被開過, -2是被插棋子,
-                   其他就是已經被開過，也就是顯示mineAmount*/
+            {0} /* -1 = unopened, -2 = flagged, otherwise opened and holds
+                   the mineAmount value */
     ;
     char mode[] = "click";
     srand(time(0));
@@ -279,21 +277,20 @@ int main() {
     }
 
     while (1) {
-        printField(rows, cols, revealedMineField, mineAmount);  // 輸出Field
+        printField(rows, cols, revealedMineField, mineAmount);
         input(&playerEnterRow, &playerEnterCol, mode, rows, cols,
               revealedMineField, mineAmount);
 
         if (strcmp(mode, "click") == 0) {
-            do {  // 讓第一格打開的方格沒有炸彈
+            do {  // retry until the first-clicked cell has no mine
                 for (row = 0; row < rows; row++) {
                     for (col = 0; col < cols; col++) {
                         field[row][col] = 0;
                         mineAmount[row][col] = 0;
                     }
                 }
-                putMines(rows, cols, field, mines, mineAmount);  // 放置炸彈
-                checkMineField(rows, cols, field,
-                               mineAmount);  // 檢查周遭的炸彈數量
+                putMines(rows, cols, field, mines, mineAmount);
+                checkMineField(rows, cols, field, mineAmount);
 
             } while (mineAmount[playerEnterRow - 1][playerEnterCol - 1] != 0);
             break;
@@ -316,11 +313,10 @@ int main() {
 
     while (gaming == 1) {
         remainedBlocks = rows * cols - mines;
-        remainedBlocks =
-            checkRemainedBlocks(rows, cols, field, revealedMineField,
-                                remainedBlocks);  // 檢查剩下多少格還沒開
+        remainedBlocks = checkRemainedBlocks(rows, cols, field,
+                                             revealedMineField, remainedBlocks);
 
-        if (remainedBlocks == 0) {  // 是否只剩地雷
+        if (remainedBlocks == 0) {  // win: no safe cells left to open
             gaming = 0;
             system("clear");
             printFinalField(rows, cols, revealedMineField, mineAmount);
@@ -329,8 +325,7 @@ int main() {
         } else {
             system("clear");
             if (ifFirstTime != 1) {
-                printField(rows, cols, revealedMineField,
-                           mineAmount);  // 輸出Field
+                printField(rows, cols, revealedMineField, mineAmount);
                 input(&playerEnterRow, &playerEnterCol, mode, rows, cols,
                       revealedMineField, mineAmount);
             }
@@ -340,8 +335,7 @@ int main() {
             targetCol = playerEnterCol - 1;
             if (strcmp(mode, "click") == 0) {
                 if (revealedMineField[targetRow][targetCol] != -2) {
-                    if (field[targetRow][targetCol] !=
-                        9) {  // 判斷輸入的格子是否有炸彈
+                    if (field[targetRow][targetCol] != 9) {
                         revealedMineField[targetRow][targetCol] =
                             mineAmount[targetRow][targetCol];
 
