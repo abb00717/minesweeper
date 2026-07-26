@@ -121,19 +121,20 @@ void detectSurroundMines(int rows, int cols, int targetRow, int targetCol,
         for (detectMineCol = targetCol; detectMineCol <= targetCol + 1;
              detectMineCol++) {
             if (detectMineRow >= 0 && detectMineRow < rows &&
-                detectMineCol >= 0 &&
-                detectMineCol < cols) {  // bounds check
+                detectMineCol >= 0 && detectMineCol < cols) {  // bounds check
 
                 if (detectedField[detectMineRow][detectMineCol] == 0 &&
                     mineAmount[detectMineRow][detectMineCol] ==
-                        0) {  // unvisited and no neighboring mines: keep flood-filling
+                        0) {  // unvisited and no neighboring mines: keep
+                              // flood-filling
                     detectedField[detectMineRow][detectMineCol] = 1;
                     if (revealedMineField[detectMineRow][detectMineCol] != -2) {
                         revealedMineField[detectMineRow][detectMineCol] = 0;
                     }
 
                     for (int forRow = detectMineRow - 1;
-                         forRow <= detectMineRow; forRow++) {  // scan neighboring cells
+                         forRow <= detectMineRow;
+                         forRow++) {  // scan neighboring cells
                         for (int forCol = detectMineCol - 1;
                              forCol <= detectMineCol; forCol++) {
                             if (revealedMineField[forRow][forCol] != -2) {
