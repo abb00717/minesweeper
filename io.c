@@ -18,26 +18,38 @@ void menu(int *rows, int *cols, int *mines) {
         "，推薦為9x9和10顆炸彈。\n");
 
     printf("請輸入橫列數量(上限為30)");
-    scanf("%d", rows);
+    if (scanf("%d", rows) == EOF) {
+        exit(0);
+    }
     while (*rows > MAX_SIZE || *rows < 1) {
         printf("只能輸入1~30之間的數字\n請輸入橫列數量(上限為30)");
-        scanf("%d", rows);
+        if (scanf("%d", rows) == EOF) {
+            exit(0);
+        }
     }
 
     printf("請輸入直列數量(上限為30)");
-    scanf("%d", cols);
+    if (scanf("%d", cols) == EOF) {
+        exit(0);
+    }
     while (*cols > MAX_SIZE || *cols < 1) {
         printf("只能輸入1~30之間的數字\n請輸入直列數量(上限為30)");
-        scanf("%d", cols);
+        if (scanf("%d", cols) == EOF) {
+            exit(0);
+        }
     }
 
     printf("請輸入炸彈數量(不能超過方格數量)");
-    scanf("%d", mines);
+    if (scanf("%d", mines) == EOF) {
+        exit(0);
+    }
     while (*mines < 1 || *mines >= (*cols) * (*rows)) {
         printf(
             "只能輸入大於1以及不超過方格數量的數字\n請輸入炸彈數量("
             "不能超過方格數量)");
-        scanf("%d", mines);
+        if (scanf("%d", mines) == EOF) {
+            exit(0);
+        }
     }
     system("clear");
 }
@@ -64,9 +76,13 @@ void input(int *playerEnterRow, int *playerEnterCol, char *mode, int rows,
         } else if (strcmp(preInput, "flag") == 0) {
             strcpy(mode, "flag");
         } else if (atoi(preInput) > 0 && atoi(preInput) <= rows) {
-            scanf("%d", playerEnterCol);
+            if (scanf("%d", playerEnterCol) == EOF) {
+                exit(0);
+            }
             while (*playerEnterCol > cols || *playerEnterCol < 1) {
-                scanf("%d", playerEnterCol);
+                if (scanf("%d", playerEnterCol) == EOF) {
+                    exit(0);
+                }
             }
             *playerEnterRow = atoi(preInput);
             return;
